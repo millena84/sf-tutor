@@ -621,3 +621,10 @@ issue correspondente. Nunca push direto na main.
 - Diagnóstico com a Millena: no Chrome do celular, o link abre o app do GitHub, que aproveita só o título e deixa o corpo vazio (ignora o modelo e os campos). No Firefox, abre a página web com o formulário completo e o label `erro-reportado`: funciona.
 - Correção: o link leva também o texto do reporte como `body` (sem o e-mail), que o app pode aproveitar; ao abrir, o formulário copia o texto para a área de transferência e o aviso orienta a colar no Corpo. A verificar no celular depois da publicação: se o app preenche o corpo e se a página web continua só com os campos do modelo.
 - Rotina de triagem: issues "ERRO REPORTADO" sem o label `erro-reportado` vêm do app; aplicar o label à mão.
+
+## 2026-11-28 — Logotipo Desbugando e imagem de prévia
+
+- A pedido da Millena: logotipo = buguinho feliz com lupa + "Desbugando" na fonte do título (Inter ExtraBold, em curvas), "Des" no magenta do topo (#FF4FB8) na versão para fundo escuro e no marca-texto (#C23F94) na versão para fundo claro.
+- O buguinho feliz com lupa combina dois desenhos do `mascote.svg` da autora (repositório millena84/desbugando): o bug grande com lupa e os olhos da expressão "feliz", levados para a escala do bug grande. Nada foi redesenhado.
+- Arquivos em `apps/sf-tutor/public/marca/` (`desbugando-bug-feliz.svg`, `logotipo-desbugando-escuro.svg`, `logotipo-desbugando-claro.svg`), gerados por `apps/sf-tutor/scripts/gerar-logotipo.py`. A imagem de prévia (`public/og/metadata-desbugado.png`) agora assina com "um projeto" + logotipo.
+- Pendente: a alteração no Metadata Desbugado que a Millena ia pedir em seguida; atualizar o Design System com o logotipo.
