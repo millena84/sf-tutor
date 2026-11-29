@@ -1,5 +1,5 @@
 // Gera a imagem de prévia do link (Open Graph), 1200×627, em public/og/metadata-desbugado.png.
-// Usa os desenhos de public/marca/ (logo do produto e bug Desbugando) e a paleta do site.
+// Usa os desenhos de public/marca/ (logo do produto e logotipo Desbugando, gerado por scripts/gerar-logotipo.py) e a paleta do site.
 // A imagem gerada é versionada: o build e o CI não rodam este script.
 //
 // Uso: node scripts/gerar-imagem-og.mjs   (CHROME=<caminho> para usar outro Chromium)
@@ -24,9 +24,8 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
   .sub { margin-top: 20px; font-size: 30px; line-height: 1.3; color: #D6D8E6; }
   .chips { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 10px; }
   .chip { font-size: 19px; font-weight: 600; padding: 6px 14px; border-radius: 999px; border: 2px solid #9B6BFF; color: #E5DEFF; }
-  .assina { position: absolute; left: 445px; bottom: 48px; display: flex; align-items: center; gap: 14px; font-size: 26px; color: #D6D8E6; }
-  .assina img { width: 58px; height: 58px; }
-  .assina b { color: #F5F7FF; } .assina b .des { color: #FF4FB8; }
+  .assina { position: absolute; left: 445px; bottom: 44px; display: flex; align-items: center; gap: 14px; font-size: 22px; color: #D6D8E6; }
+  .assina img { height: 62px; width: auto; }
   .aviso { position: absolute; left: 70px; bottom: 58px; width: 330px; font-size: 15px; line-height: 1.35; color: #9EA2BA; text-align: center; }
 </style></head><body>
   <img class="logo" src="${svg('metadata-desbugado.svg')}" alt="">
@@ -35,7 +34,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
     <p class="sub">O Metadata API da Salesforce em mapa, para estudar e consultar</p>
     <div class="chips"><span class="chip">funcionalidades</span><span class="chip">metadata types</span><span class="chip">objetos API</span><span class="chip">campos</span><span class="chip">fontes oficiais</span></div>
   </div>
-  <div class="assina"><img src="${svg('desbugando-bug.svg')}" alt=""><span>um projeto <b><span class="des">des</span>bugando</b></span></div>
+  <div class="assina"><span>um projeto</span><img src="${svg('logotipo-desbugando-escuro.svg')}" alt=""></div>
   <p class="aviso">Projeto independente, sem afiliação com a Salesforce, Inc.</p>
   <div class="faixa"></div>
 </body></html>`;
