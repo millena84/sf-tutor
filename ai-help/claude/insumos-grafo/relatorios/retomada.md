@@ -628,3 +628,9 @@ issue correspondente. Nunca push direto na main.
 - O buguinho feliz com lupa combina dois desenhos do `mascote.svg` da autora (repositório millena84/desbugando): o bug grande com lupa e os olhos da expressão "feliz", levados para a escala do bug grande. Nada foi redesenhado.
 - Arquivos em `apps/sf-tutor/public/marca/` (`desbugando-bug-feliz.svg`, `logotipo-desbugando-escuro.svg`, `logotipo-desbugando-claro.svg`), gerados por `apps/sf-tutor/scripts/gerar-logotipo.py`. A imagem de prévia (`public/og/metadata-desbugado.png`) agora assina com "um projeto" + logotipo.
 - Pendente: a alteração no Metadata Desbugado que a Millena ia pedir em seguida; atualizar o Design System com o logotipo.
+
+## 2026-12-01 — Repositório público renomeado para metadata-desbugado
+
+- A Millena renomeou o repositório público de `millena84/metadata-desbugando` para `millena84/metadata-desbugado`, para o endereço do site ficar igual ao nome do produto: `https://millena84.github.io/metadata-desbugado/`. O endereço antigo deixa de responder (o GitHub Pages não redireciona).
+- Referências atualizadas: publicação (`REPO_PUBLICO`), botão de reportar erro, tags da prévia do link (canonical, og:url, og:image, twitter:image), modelo de issue, README público, rotina de triagem, testes e documentação. Entradas anteriores desta retomada mantidas como histórico.
+- Depois da publicação: passar o link novo no LinkedIn Post Inspector; atualizar o link no rascunho do post e no LEIA-ME do kit do especialista.

@@ -71,7 +71,7 @@ Criados pelo workflow de publicação (passo "Garantir os labels da triagem"). N
 - Ao preparar uma versão, liste as issues fechadas com `creditar` desde a versão anterior:
 
 ```bash
-gh issue list --repo millena84/metadata-desbugando --label creditar --state closed --search "closed:>=AAAA-MM-DD" --json number,title,body,author
+gh issue list --repo millena84/metadata-desbugado --label creditar --state closed --search "closed:>=AAAA-MM-DD" --json number,title,body,author
 ```
 
 - Use o nome ou o usuário que a pessoa escreveu no formulário. Para reportes por e-mail, use o nome só se a pessoa o escreveu no campo "Nome".
