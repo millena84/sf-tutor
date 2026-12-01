@@ -198,7 +198,7 @@ test('10. Reportar erro: entrevista com contexto, perguntas por situação e iss
   const abertas = await page.evaluate(() => (window as unknown as { __abertas: string[] }).__abertas);
   expect(abertas).toHaveLength(1);
   const u = new URL(abertas[0]);
-  expect(u.pathname).toBe('/millena84/metadata-desbugando/issues/new');
+  expect(u.pathname).toBe('/millena84/metadata-desbugado/issues/new');
   expect(u.searchParams.get('template')).toBe('erro-reportado.yml');
   expect(u.searchParams.get('tipo')).toBe('Está errado');
   expect(u.searchParams.get('descricao')).toContain('Teste automatizado');
