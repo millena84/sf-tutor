@@ -177,7 +177,7 @@ function infoLogo(e: Entidade): HTMLElement | null {
 function categoriaNuvem(valor: unknown): Node | null {
   const c = CATEGORIA_NUVEM[String(valor ?? '')];
   if (!c) return null;
-  return h('div', { class: 'campo-txt' }, h('h3', null, 'Onde roda', h('span', { class: 'marca-didatica', title: 'Classificação do projeto; não é nomenclatura oficial da Salesforce.' }, 'classificação do projeto')),
+  return h('div', { class: 'campo-txt' }, h('h3', null, 'Onde roda', h('span', { class: 'marca-didatica', title: 'Classificação do projeto; não é nomenclatura oficial da Salesforce.' }, ' classificação do projeto')),
     h('p', null, h('strong', null, c.rotulo), ` — ${c.explicacao}`));
 }
 
@@ -319,7 +319,7 @@ function sobreTema(ctx: CtxPainel, e: Entidade): HTMLElement | null {
   // camada 1
   const c1 = pi
     ? [
-      h('p', null, pi.explicacao, h('span', { class: 'marca-didatica', title: 'Redação do projeto a partir das fontes citadas; não é texto oficial.' }, 'explicação do projeto')),
+      h('p', null, pi.explicacao, h('span', { class: 'marca-didatica', title: 'Redação do projeto a partir das fontes citadas; não é texto oficial.' }, ' explicação do projeto')),
       h('p', null, h('strong', null, 'Exemplo: '), pi.exemplo),
       pi.analogia ? h('div', { class: 'analogia' }, h('p', null, h('strong', null, 'Analogia: '), pi.analogia.texto),
         h('p', { class: 'nota' }, h('strong', null, 'Onde a analogia para: '), pi.analogia.limite)) : null,

@@ -30,7 +30,7 @@ export function fontesEl(ctx: CtxPartes, evid?: { fonte: string; secao?: string;
 
 export function texto(rotulo: string, valor: unknown, opts: { didatico?: boolean } = {}): HTMLElement | null {
   if (valor === undefined || valor === null || valor === '' || (Array.isArray(valor) && !valor.length)) return null;
-  return h('div', { class: 'campo-txt' }, h('h4', null, rotulo, opts.didatico ? h('span', { class: 'marca-didatica', title: 'Redação do projeto a partir das fontes citadas; não é texto oficial.' }, 'explicação do projeto') : null), valorEl(valor));
+  return h('div', { class: 'campo-txt' }, h('h4', null, rotulo, opts.didatico ? h('span', { class: 'marca-didatica', title: 'Redação do projeto a partir das fontes citadas; não é texto oficial.' }, ' explicação do projeto') : null), valorEl(valor));
 }
 
 /**
