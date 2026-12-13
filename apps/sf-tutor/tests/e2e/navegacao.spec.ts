@@ -245,7 +245,7 @@ test('"Sobre este tema" mostra as três camadas na mesma ordem em tema e tema in
     await avancado.locator('summary').first().click();
     const recorte = avancado.locator('details.sobre-recorte');
     await recorte.locator('summary').click();
-    await expect(recorte.locator('h4')).toContainText(['O que entra neste tema', 'O que fica fora e onde procurar', 'Correspondência com referências oficiais']);
+    await expect(recorte.locator('h3')).toContainText(['O que entra neste tema', 'O que fica fora e onde procurar', 'Correspondência com referências oficiais']);
     if (comReferencias) {
       await expect(recorte).toContainText('Parcialmente conferido');
       await expect(recorte.locator('ul.fontes li').first()).toContainText(/Cobre (o tema|parte do tema)|Mais ampla que o tema/);
@@ -272,7 +272,7 @@ test('tema com conteúdo próprio: exemplo, comece por, encadeamento e decisões
   await expect(c2).toContainText('CustomApplication');
   const avancado = sobre.locator('details.camada-avancada');
   await avancado.locator('summary').first().click();
-  await expect(avancado.locator('.item-avancado h4')).toContainText(['Decisão: Qual ferramenta usar para um formulário', 'Segurança: A página não é controle de acesso']);
+  await expect(avancado.locator('.item-avancado h3')).toContainText(['Decisão: Qual ferramenta usar para um formulário', 'Segurança: A página não é controle de acesso']);
   await expect(avancado).toContainText('Implantação: suporte no Salesforce CLI');
   await expect(avancado).toContainText('Dependências entre componentes');
   // todo item curado tem fonte
