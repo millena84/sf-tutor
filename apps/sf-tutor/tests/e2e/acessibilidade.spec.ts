@@ -125,7 +125,7 @@ test('links com o mesmo nome têm o tipo no nome acessível', async ({ page }) =
   const rep = await secao(page, /Representações técnicas/);
   const botoes = rep.getByRole('button', { name: /^PermissionSet, / });
   expect(await botoes.count()).toBeGreaterThanOrEqual(2);
-  const nomes = await botoes.evaluateAll((els) => els.map((el) => el.textContent?.trim()));
+  const nomes = await botoes.evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')));
   expect(new Set(nomes).size, `nomes: ${nomes.join(' | ')}`).toBe(nomes.length);
 });
 

@@ -359,13 +359,13 @@ function sobreTema(ctx: CtxPainel, e: Entidade): HTMLElement | null {
     const completas = d.metadata_types.filter((m) => m.estrutura === 'completa').length;
     c3.push(h('div', { class: 'item-avancado' }, h('h4', null, 'Implantação: suporte no Salesforce CLI'),
       h('ul', { class: 'lista' }, d.metadata_types.map((m) => h('li', null,
-        h('button', { type: 'button', class: 'link', ...tipoComoDescricao(ctx, m.id), on: { click: () => ctx.abrir(m.id) } }, ...rotuloComTipo(ctx, m.id)), ` — ${textoSuporte(m)}`))),
+        h('button', { type: 'button', class: 'link', ...tipoComoDescricao(ctx, m.id), ...nomeComTipo(ctx, m.id), on: { click: () => ctx.abrir(m.id) } }, ctx.rotulo(m.id)), ` — ${textoSuporte(m)}`))),
       h('p', { class: 'nota' }, `Estrutura do XML catalogada por completo em ${completas} de ${d.metadata_types.length}.`)));
   }
   if (d?.objetos_api.length) {
     c3.push(h('div', { class: 'item-avancado' }, h('h4', null, 'Acesso por API'),
       h('ul', { class: 'lista' }, d.objetos_api.map((o) => h('li', null,
-        h('button', { type: 'button', class: 'link', ...tipoComoDescricao(ctx, o.id), on: { click: () => ctx.abrir(o.id) } }, ...rotuloComTipo(ctx, o.id)),
+        h('button', { type: 'button', class: 'link', ...tipoComoDescricao(ctx, o.id), ...nomeComTipo(ctx, o.id), on: { click: () => ctx.abrir(o.id) } }, ctx.rotulo(o.id)),
         ` — ${o.apis.length ? o.apis.map(textoApi).join('; ') : 'exposição não registrada'}`)))));
   }
   if (d?.dependencias.length) {
@@ -505,18 +505,19 @@ function tipoComoDescricao(ctx: CtxPainel, id: string): { title?: string } {
 }
 
 /**
- * Rótulo do link com o tipo dentro do nome acessível. O title sozinho não basta: vários leitores de tela não o leem,
- * e os dois "PermissionSet" (metadata type e objeto) soavam iguais. O tipo fica só para o leitor; o visual não muda.
+ * Nome acessível do link com o tipo junto: "PermissionSet, Metadata type (XML)". O title sozinho não basta, porque
+ * vários leitores de tela não o leem, e os dois "PermissionSet" (metadata type e objeto) soavam iguais. O texto visível
+ * não muda e é o começo do nome (WCAG 2.5.3). Usa aria-label: um span oculto viraria "PermissionSet , Metadata…" no Chrome.
  */
-function rotuloComTipo(ctx: CtxPainel, id: string): (string | HTMLElement)[] {
+function nomeComTipo(ctx: CtxPainel, id: string): { 'aria-label'?: string } {
   const t = ctx.ind.nos.get(id)?.tipo;
-  return t ? [ctx.rotulo(id), h('span', { class: 'sr-only' }, `, ${NOME_TIPO[t]}`)] : [ctx.rotulo(id)];
+  return t ? { 'aria-label': `${ctx.rotulo(id)}, ${NOME_TIPO[t]}` } : {};
 }
 
 function repLista(ctx: CtxPainel, titulo: string, itens: { ref: string; papel: string }[], caminho: readonly string[]): HTMLElement | null {
   if (!itens.length) return null;
   return h('div', null, h('h3', null, titulo), h('ul', { class: 'lista-links' }, itens.map((r) => h('li', null,
-    h('button', { type: 'button', class: 'link', ...tipoComoDescricao(ctx, r.ref), on: { click: () => ctx.abrirCaminho([...caminho, r.ref]) } }, ...rotuloComTipo(ctx, r.ref)),
+    h('button', { type: 'button', class: 'link', ...tipoComoDescricao(ctx, r.ref), ...nomeComTipo(ctx, r.ref), on: { click: () => ctx.abrirCaminho([...caminho, r.ref]) } }, ctx.rotulo(r.ref)),
     h('span', { class: 'nota' }, ` — ${r.papel}`)))));
 }
 
