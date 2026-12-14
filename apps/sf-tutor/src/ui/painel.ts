@@ -359,13 +359,13 @@ function sobreTema(ctx: CtxPainel, e: Entidade): HTMLElement | null {
     const completas = d.metadata_types.filter((m) => m.estrutura === 'completa').length;
     c3.push(h('div', { class: 'item-avancado' }, h('h4', null, 'Implantação: suporte no Salesforce CLI'),
       h('ul', { class: 'lista' }, d.metadata_types.map((m) => h('li', null,
-        h('button', { type: 'button', class: 'link', ...tipoComoDescricao(ctx, m.id), on: { click: () => ctx.abrir(m.id) } }, ctx.rotulo(m.id)), ` — ${textoSuporte(m)}`))),
+        h('button', { type: 'button', class: 'link', ...tipoComoDescricao(ctx, m.id), on: { click: () => ctx.abrir(m.id) } }, ...rotuloComTipo(ctx, m.id)), ` — ${textoSuporte(m)}`))),
       h('p', { class: 'nota' }, `Estrutura do XML catalogada por completo em ${completas} de ${d.metadata_types.length}.`)));
   }
   if (d?.objetos_api.length) {
     c3.push(h('div', { class: 'item-avancado' }, h('h4', null, 'Acesso por API'),
       h('ul', { class: 'lista' }, d.objetos_api.map((o) => h('li', null,
-        h('button', { type: 'button', class: 'link', ...tipoComoDescricao(ctx, o.id), on: { click: () => ctx.abrir(o.id) } }, ctx.rotulo(o.id)),
+        h('button', { type: 'button', class: 'link', ...tipoComoDescricao(ctx, o.id), on: { click: () => ctx.abrir(o.id) } }, ...rotuloComTipo(ctx, o.id)),
         ` — ${o.apis.length ? o.apis.map(textoApi).join('; ') : 'exposição não registrada'}`)))));
   }
   if (d?.dependencias.length) {
@@ -504,10 +504,19 @@ function tipoComoDescricao(ctx: CtxPainel, id: string): { title?: string } {
   return t ? { title: NOME_TIPO[t] } : {};
 }
 
+/**
+ * Rótulo do link com o tipo dentro do nome acessível. O title sozinho não basta: vários leitores de tela não o leem,
+ * e os dois "PermissionSet" (metadata type e objeto) soavam iguais. O tipo fica só para o leitor; o visual não muda.
+ */
+function rotuloComTipo(ctx: CtxPainel, id: string): (string | HTMLElement)[] {
+  const t = ctx.ind.nos.get(id)?.tipo;
+  return t ? [ctx.rotulo(id), h('span', { class: 'sr-only' }, `, ${NOME_TIPO[t]}`)] : [ctx.rotulo(id)];
+}
+
 function repLista(ctx: CtxPainel, titulo: string, itens: { ref: string; papel: string }[], caminho: readonly string[]): HTMLElement | null {
   if (!itens.length) return null;
   return h('div', null, h('h3', null, titulo), h('ul', { class: 'lista-links' }, itens.map((r) => h('li', null,
-    h('button', { type: 'button', class: 'link', ...tipoComoDescricao(ctx, r.ref), on: { click: () => ctx.abrirCaminho([...caminho, r.ref]) } }, ctx.rotulo(r.ref)),
+    h('button', { type: 'button', class: 'link', ...tipoComoDescricao(ctx, r.ref), on: { click: () => ctx.abrirCaminho([...caminho, r.ref]) } }, ...rotuloComTipo(ctx, r.ref)),
     h('span', { class: 'nota' }, ` — ${r.papel}`)))));
 }
 
@@ -536,7 +545,7 @@ function painelMdt(ctx: CtxPainel, e: Entidade): (Node | null)[] {
     afirmacao(ctx, 'Suporte no Salesforce CLI', ent<Afirmacao>(e, 'suporte_cli')),
     e.componente_filho_de ? texto('Componente filho de', e.componente_filho_de) : null,
     ex?.xml ? codigo('Exemplo XML', ex.xml, 'XML', `${ex.natureza === 'didatico_projeto' ? 'Exemplo didático do projeto, sem dados reais. ' : ''}${ex.nota ?? ''}`) : h('p', { class: 'vazio' }, 'Exemplo XML ainda não registrado no cadastro.'),
-    botaoTabela(ctx, e.id, arr(e.propriedades), 'Propriedades XML', 'propriedades'),
+    botaoTabela(ctx, e.id, arr(e.propriedades), 'Propriedades XML', 'propriedades', 'As'),
     estruturas(ctx, arr<string>(e.estruturas)),
     coberturaEl(e),
     relacoes(ctx, e.id),
@@ -581,7 +590,7 @@ function painelObj(ctx: CtxPainel, e: Entidade): (Node | null)[] {
       apex?.nota ? h('p', { class: 'nota' }, apex.nota) : null),
     afirmacao(ctx, 'Caminho no Setup', ent<Afirmacao>(e, 'setup')),
     e.dominio_dinamico_de_campos ? texto('Campos dinâmicos', e.dominio_dinamico_de_campos) : null,
-    botaoTabela(ctx, e.id, arr(e.campos), 'Campos', 'campos'),
+    botaoTabela(ctx, e.id, arr(e.campos), 'Campos', 'campos', 'Os'),
     coberturaEl(e),
     relacoes(ctx, e.id, true),
     funcs.length ? listaLinks(ctx, 'Funcionalidades', funcs) : null,
@@ -594,11 +603,11 @@ function painelObj(ctx: CtxPainel, e: Entidade): (Node | null)[] {
 // ------------------------------------------------------------------ tabela de campos e propriedades
 
 /** No painel do metadata type ou do objeto: resumo e botão que abre a tabela em janela. */
-function botaoTabela(ctx: CtxPainel, dono: string, itens: Record<string, unknown>[], titulo: string, plural: string): HTMLElement | null {
+function botaoTabela(ctx: CtxPainel, dono: string, itens: Record<string, unknown>[], titulo: string, plural: string, artigo: 'Os' | 'As'): HTMLElement | null {
   if (!itens.length) return h('p', { class: 'vazio' }, `Nenhum item registrado em ${titulo.toLowerCase()}.`);
   return h('div', { class: 'bloco-tabela' },
     h('h3', null, `${titulo} (${itens.length})`),
-    h('p', { class: 'nota' }, `Este é o último nó do mapa. Os ${plural} abrem numa tabela, com o detalhe de cada um.`),
+    h('p', { class: 'nota' }, `Este é o último nó do mapa. ${artigo} ${plural} abrem numa tabela, com o detalhe de ${artigo === 'As' ? 'cada uma' : 'cada um'}.`),
     h('button', { type: 'button', class: 'btn btn-tabela', on: { click: () => ctx.abrirTabela(dono) } }, `Ver ${itens.length} ${plural} em tabela`));
 }
 

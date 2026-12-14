@@ -51,7 +51,7 @@ test.describe('360px', () => {
     expect(p1.y).toBeGreaterThan(60);
     await expect(painel(page).getByRole('button', { name: 'Mostrar no mapa' })).toBeHidden();
     // navegar por link do painel move o mapa até o novo nó, que continua visível acima da gaveta
-    await painel(page).getByRole('button', { name: 'NamedCredential', exact: true }).first().click();
+    await painel(page).getByRole('button', { name: /^NamedCredential(, |$)/ }).first().click();
     await expect(titulo(page)).toHaveText('NamedCredential');
     await page.waitForTimeout(500);
     expect((await ponto('mdt:NamedCredential'))!.y).toBeLessThan(topoGaveta);

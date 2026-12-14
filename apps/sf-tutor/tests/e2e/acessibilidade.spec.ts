@@ -3,7 +3,7 @@
 // O mapa é desenhado em canvas, que o axe não lê; a alternativa textual é o modo Lista, coberto aqui.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { abrir } from './ajuda';
+import { abrir, painel, secao, titulo } from './ajuda';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -111,3 +111,32 @@ test('botão Copiar tem contorno com contraste 3:1', async ({ page }) => {
   });
   expect(cor).toBeGreaterThanOrEqual(3);
 });
+
+// Busca: o leitor de tela ouve quantos resultados apareceram (roteiro, passo 2), depois de uma pausa na digitação.
+test('busca anuncia quantos resultados apareceram', async ({ page }) => {
+  await abrir(page);
+  await page.locator('#busca').fill('PermissionSet');
+  await expect(page.locator('#anuncio')).toHaveText(/^\d+ resultados?\./, { timeout: 5_000 });
+});
+
+// Nomes iguais (o metadata type PermissionSet e o objeto PermissionSet) levam o tipo no nome acessível (roteiro, passo 4).
+test('links com o mesmo nome têm o tipo no nome acessível', async ({ page }) => {
+  await abrir(page, '?n=func:permission-sets');
+  const rep = await secao(page, /Representações técnicas/);
+  const botoes = rep.getByRole('button', { name: /^PermissionSet, / });
+  expect(await botoes.count()).toBeGreaterThanOrEqual(2);
+  const nomes = await botoes.evaluateAll((els) => els.map((el) => el.textContent?.trim()));
+  expect(new Set(nomes).size, `nomes: ${nomes.join(' | ')}`).toBe(nomes.length);
+});
+
+// Navegar pelo caminho do topo refaz o painel: o foco vai para o título novo, não para o início da página (passos 6 e 7).
+test('caminho do topo deixa o foco no título do painel', async ({ page }) => {
+  await abrir(page, '?n=func:permission-sets');
+  const anterior = painel(page).locator('nav.migalhas button').last();
+  const rotulo = (await anterior.textContent())?.trim() ?? '';
+  await anterior.focus();
+  await page.keyboard.press('Enter');
+  await expect(titulo(page)).toHaveText(rotulo);
+  await expect(titulo(page)).toBeFocused();
+});
+

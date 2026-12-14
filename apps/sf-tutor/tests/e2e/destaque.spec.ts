@@ -13,7 +13,7 @@ test('navegar por link do painel mantém foco, vizinhos, caminho e esmaecimento'
   await abrir(page, '?n=func:named-credentials');
   await expect(titulo(page)).toHaveText(/Named credentials/i);
   const rep = await secao(page, /Representações técnicas/);
-  await rep.getByRole('button', { name: 'NamedCredential', exact: true }).first().click();
+  await rep.getByRole('button', { name: /^NamedCredential(, |$)/ }).first().click();
   await expect(titulo(page)).toHaveText('NamedCredential');
   await expect.poll(() => classes(page, 'mdt:NamedCredential')).toContain('foco');
   expect(await classes(page, 'func:named-credentials')).toContain('vizinho');
