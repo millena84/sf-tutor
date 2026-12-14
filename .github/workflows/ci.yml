@@ -82,8 +82,15 @@ jobs:
         run: npm ci
 
       # No CI os testes usam o Chromium do Playwright (o playwright.config.ts ignora o Chrome da máquina quando CI está definido).
+      # Até 3 tentativas: em 01/12 o espelho do Ubuntu falhou ao baixar fontes (erro passageiro) e derrubou o run.
       - name: Instalar o Chromium do Playwright
-        run: npx playwright install --with-deps chromium
+        run: |
+          for tentativa in 1 2 3; do
+            npx playwright install --with-deps chromium && exit 0
+            echo "::warning::Instalação do Chromium falhou (tentativa $tentativa de 3); tentando de novo."
+            sleep $((tentativa * 20))
+          done
+          exit 1
 
       # Ordem obrigatória: build → lint → Vitest → e2e (desktop e mobile) → perf. Os e2e servem a pasta dist/.
       - name: Verificar o site

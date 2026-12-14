@@ -60,9 +60,16 @@ jobs:
         working-directory: apps/sf-tutor
         run: npm ci
 
+      # Até 3 tentativas: em 01/12 o espelho do Ubuntu falhou ao baixar fontes (erro passageiro) e derrubou a publicação.
       - name: Instalar o Chromium do Playwright
         working-directory: apps/sf-tutor
-        run: npx playwright install --with-deps chromium
+        run: |
+          for tentativa in 1 2 3; do
+            npx playwright install --with-deps chromium && exit 0
+            echo "::warning::Instalação do Chromium falhou (tentativa $tentativa de 3); tentando de novo."
+            sleep $((tentativa * 20))
+          done
+          exit 1
 
       - name: Verificar o site
         working-directory: apps/sf-tutor
