@@ -67,3 +67,47 @@ test('sem violações AA: janela Reportar erro', async ({ page }) => {
   await expect(page.locator('#dialogo-reporte')).toBeVisible();
   await varrer(page, '#dialogo-reporte');
 });
+
+// Ordem de títulos: cada título só pode descer um nível por vez (h2 → h3 → h4), nunca pular de h2 para h4.
+// O axe não cobre isso nas regras WCAG; a leitura por títulos do leitor de tela depende disso.
+for (const [nome, q] of FICHAS) {
+  test(`títulos sem pular nível: ${nome}`, async ({ page }) => {
+    await abrir(page, q);
+    const niveis = await page.evaluate(() => [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')]
+      .filter((el) => !el.closest('dialog:not([open])'))
+      .map((el) => Number(el.tagName[1])));
+    for (let i = 1; i < niveis.length; i++) {
+      expect(niveis[i], `título ${i + 1} (h${niveis[i]}) depois de h${niveis[i - 1]}`).toBeLessThanOrEqual(niveis[i - 1] + 1);
+    }
+    expect(await page.evaluate(() => [...document.querySelectorAll('#conteudo-painel h4')].filter((el) => !el.closest('.camada')).length), 'h4 fora de um bloco h3').toBe(0);
+  });
+}
+
+// Marcadores didáticos ("explicação do projeto") são só o rótulo, sem o separador "·", que o leitor lê como "ponto".
+test('marcador didático sem separador: funcionalidade', async ({ page }) => {
+  await abrir(page, '?n=func:permission-sets');
+  const marcas = page.locator('#conteudo-painel .marca-didatica');
+  expect(await marcas.count()).toBeGreaterThan(0);
+  for (const t of await marcas.allTextContents()) expect(t.trim()).not.toMatch(/^·/);
+});
+
+// Botão "Copiar" com borda em --borda-forte: 3:1 contra o fundo, como qualquer controle (WCAG 1.4.11).
+test('botão Copiar tem contorno com contraste 3:1', async ({ page }) => {
+  await abrir(page, '?n=mdt:Flow');
+  const botao = page.locator('#conteudo-painel .btn-copiar').first();
+  await expect(botao).toBeVisible();
+  const cor = await botao.evaluate((el) => {
+    const borda = getComputedStyle(el).borderTopColor;
+    const fundo = getComputedStyle(el).backgroundColor;
+    const lum = (c: string) => {
+      const [r, g, b] = (c.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map((v) => {
+        const x = Number(v) / 255;
+        return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const [a, b2] = [lum(borda), lum(fundo)].sort((x, y) => y - x);
+    return (a + 0.05) / (b2 + 0.05);
+  });
+  expect(cor).toBeGreaterThanOrEqual(3);
+});

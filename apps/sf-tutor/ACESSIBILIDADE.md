@@ -7,6 +7,7 @@ Meta: WCAG 2.2, nível AA. Issue de acompanhamento: #19.
 - `tests/e2e/acessibilidade.spec.ts`: axe-core (WCAG 2.0, 2.1 e 2.2 AA) em desktop e em 360px. Cobre seis fichas (início, funcionalidade, metadata type, objeto, tema, nuvem), a busca aberta, o modo lista, a janela de campos e as janelas Método, Legenda e Filtros. Qualquer violação faz o teste falhar.
 - `tests/unit/contraste.test.ts`: contraste da paleta (texto 4,5:1; foco e bordas 3:1) e da sigla dentro de cada nó.
 - `tests/e2e/navegacao.spec.ts`: contraste real dos resultados da busca.
+- `tests/e2e/acessibilidade.spec.ts` (ordem de títulos, marcadores didáticos e contorno do botão Copiar) e `tests/unit/niveis-titulo.test.ts`: títulos não pulam nível (h2 → h3 → h4), o que o axe não verifica nas regras WCAG.
 
 O que o axe não alcança:
 - O mapa é desenhado em canvas, e o axe não lê o conteúdo dele. A alternativa textual é o modo Lista, com a mesma navegação por caminho.

@@ -8,7 +8,7 @@ import {
   CATEGORIA_NUVEM, PROPRIEDADES_API, TIPO_LICENCA, RECORTE, TIPO_AVANCADO, estadoRecorte, rotuloEstado,
 } from '../rotulos';
 import { copiar, h, limpar } from './dom';
-import { afirmacao, codigo, fontesEl, listaTexto, restantes, secao, selo, texto, valorEl } from './partes';
+import { ajustarNiveisDeTitulo, afirmacao, codigo, fontesEl, listaTexto, restantes, secao, selo, texto, valorEl } from './partes';
 import type { ArestaClicada } from '../graph/mapa';
 
 export interface CtxPainel {
@@ -60,6 +60,7 @@ export async function renderizarNo(ctx: CtxPainel, alvo: HTMLElement, caminho: r
     corpo.removeAttribute('aria-busy');
     const partes = corpoPorTipo(ctx, no.tipo, e, caminho);
     corpo.append(...partes.filter(Boolean) as Node[]);
+    ajustarNiveisDeTitulo(corpo);
   } catch (err) {
     if (minha !== geracao) return;
     limpar(corpo);
@@ -176,7 +177,7 @@ function infoLogo(e: Entidade): HTMLElement | null {
 function categoriaNuvem(valor: unknown): Node | null {
   const c = CATEGORIA_NUVEM[String(valor ?? '')];
   if (!c) return null;
-  return h('div', { class: 'campo-txt' }, h('h3', null, 'Onde roda', h('span', { class: 'marca-didatica', title: 'Classificação do projeto; não é nomenclatura oficial da Salesforce.' }, ' · classificação do projeto')),
+  return h('div', { class: 'campo-txt' }, h('h3', null, 'Onde roda', h('span', { class: 'marca-didatica', title: 'Classificação do projeto; não é nomenclatura oficial da Salesforce.' }, ' classificação do projeto')),
     h('p', null, h('strong', null, c.rotulo), ` — ${c.explicacao}`));
 }
 
@@ -318,7 +319,7 @@ function sobreTema(ctx: CtxPainel, e: Entidade): HTMLElement | null {
   // camada 1
   const c1 = pi
     ? [
-      h('p', null, pi.explicacao, h('span', { class: 'marca-didatica', title: 'Redação do projeto a partir das fontes citadas; não é texto oficial.' }, ' · explicação do projeto')),
+      h('p', null, pi.explicacao, h('span', { class: 'marca-didatica', title: 'Redação do projeto a partir das fontes citadas; não é texto oficial.' }, ' explicação do projeto')),
       h('p', null, h('strong', null, 'Exemplo: '), pi.exemplo),
       pi.analogia ? h('div', { class: 'analogia' }, h('p', null, h('strong', null, 'Analogia: '), pi.analogia.texto),
         h('p', { class: 'nota' }, h('strong', null, 'Onde a analogia para: '), pi.analogia.limite)) : null,
@@ -829,6 +830,7 @@ export async function renderizarAresta(ctx: CtxPainel, alvo: HTMLElement, a: Are
     alvo.append(h('p', { class: 'nota' }, 'Ligação da hierarquia didática do mapa: organiza a navegação e não afirma relação entre registros.'));
     if (a.motivo) alvo.append(texto('Motivo de aparecer também neste tema', a.motivo)!);
     if (a.papel) alvo.append(texto('Papel da representação', a.papel, { didatico: true })!);
+    ajustarNiveisDeTitulo(alvo);
     return;
   }
   if (a.relId) {
@@ -838,6 +840,7 @@ export async function renderizarAresta(ctx: CtxPainel, alvo: HTMLElement, a: Are
       if (minha !== geracao) return;
       alvo.lastChild?.remove();
       alvo.append(...corpoRelacao(ctx, r).filter(Boolean) as Node[]);
+      ajustarNiveisDeTitulo(alvo);
     } catch (err) {
       if (minha !== geracao) return;
       alvo.append(h('p', { class: 'erro' }, `Não foi possível carregar a relação: ${String(err)}`));
@@ -856,6 +859,7 @@ export async function renderizarRelacaoPorId(ctx: CtxPainel, alvo: HTMLElement, 
     h('p', { class: 'tipo-no' }, h('span', { class: 'ico', 'aria-hidden': 'true' }, '↔'), 'Relação técnica'),
     h('h2', { id: 'titulo-painel', tabindex: -1 }, LIGACAO[String(r.tipo)]?.rotulo ?? String(r.tipo))));
   alvo.append(...corpoRelacao(ctx, r).filter(Boolean) as Node[]);
+  ajustarNiveisDeTitulo(alvo);
 }
 
 function corpoRelacao(ctx: CtxPainel, r: Entidade): (Node | null)[] {

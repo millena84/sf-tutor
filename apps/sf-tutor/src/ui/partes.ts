@@ -30,7 +30,22 @@ export function fontesEl(ctx: CtxPartes, evid?: { fonte: string; secao?: string;
 
 export function texto(rotulo: string, valor: unknown, opts: { didatico?: boolean } = {}): HTMLElement | null {
   if (valor === undefined || valor === null || valor === '' || (Array.isArray(valor) && !valor.length)) return null;
-  return h('div', { class: 'campo-txt' }, h('h4', null, rotulo, opts.didatico ? h('span', { class: 'marca-didatica', title: 'Redação do projeto a partir das fontes citadas; não é texto oficial.' }, ' · explicação do projeto') : null), valorEl(valor));
+  return h('div', { class: 'campo-txt' }, h('h4', null, rotulo, opts.didatico ? h('span', { class: 'marca-didatica', title: 'Redação do projeto a partir das fontes citadas; não é texto oficial.' }, ' explicação do projeto') : null), valorEl(valor));
+}
+
+/**
+ * Títulos de campo (h4) só ficam dentro de um bloco com título de nível 3 (.camada).
+ * Fora dele, sobem para h3, para que a ordem de títulos da página nunca pule nível (h2 → h4).
+ * Usada depois de montar cada ficha, porque os campos são reaproveitados em vários lugares.
+ */
+export function ajustarNiveisDeTitulo(raiz: ParentNode): void {
+  raiz.querySelectorAll('h4').forEach((antigo) => {
+    if (antigo.closest('.camada')) return;
+    const novo = document.createElement('h3');
+    novo.className = antigo.className;
+    novo.append(...antigo.childNodes);
+    antigo.replaceWith(novo);
+  });
 }
 
 export function valorEl(v: unknown): Node {

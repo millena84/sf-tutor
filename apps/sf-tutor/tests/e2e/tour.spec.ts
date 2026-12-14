@@ -93,6 +93,7 @@ test('primeira visita: boas-vindas, tour completo pelos 6 passos e não volta a 
 
 test('Pular fecha o cartão, devolve o foco ao mapa e lembra a escolha', async ({ page }) => {
   await abrir(page, '', { tourVisto: false });
+  await expect(page.locator('#btn-pular-tour')).toHaveText('Pular o tour');
   await page.locator('#btn-pular-tour').click();
   await expect(page.locator('#boas-vindas')).toHaveCount(0);
   await expect(balao(page)).toHaveCount(0);

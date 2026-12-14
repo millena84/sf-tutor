@@ -75,7 +75,7 @@ export function mostrarBoasVindas(g: GanchosTour): HTMLDialogElement {
   document.getElementById('boas-vindas')?.remove();
   const dlg = h('dialog', { id: 'boas-vindas', class: 'boas-vindas', 'aria-labelledby': 'boas-vindas-titulo' }) as HTMLDialogElement;
   const fazer = h('button', { type: 'button', class: 'btn btn-primario', id: 'btn-fazer-tour' }, 'Fazer o tour');
-  const pular = h('button', { type: 'button', class: 'btn', id: 'btn-pular-tour' }, 'Pular');
+  const pular = h('button', { type: 'button', class: 'btn', id: 'btn-pular-tour' }, 'Pular o tour');
   let iniciar = false;
   fazer.addEventListener('click', () => { iniciar = true; dlg.close(); });
   pular.addEventListener('click', () => dlg.close());
