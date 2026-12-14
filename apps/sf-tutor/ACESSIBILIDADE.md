@@ -8,6 +8,7 @@ Meta: WCAG 2.2, nível AA. Issue de acompanhamento: #19.
 - `tests/unit/contraste.test.ts`: contraste da paleta (texto 4,5:1; foco e bordas 3:1) e da sigla dentro de cada nó.
 - `tests/e2e/navegacao.spec.ts`: contraste real dos resultados da busca.
 - `tests/e2e/acessibilidade.spec.ts` (ordem de títulos, marcadores didáticos e contorno do botão Copiar) e `tests/unit/niveis-titulo.test.ts`: títulos não pulam nível (h2 → h3 → h4), o que o axe não verifica nas regras WCAG.
+- `tests/e2e/acessibilidade.spec.ts` (busca, nomes iguais e caminho do topo) e `tests/unit/concordar.test.ts`: a busca anuncia a contagem de resultados, links com o mesmo nome levam o tipo no nome acessível, o foco vai para o título do painel ao navegar por ele e o anúncio da seleção concorda com o tipo.
 
 O que o axe não alcança:
 - O mapa é desenhado em canvas, e o axe não lê o conteúdo dele. A alternativa textual é o modo Lista, com a mesma navegação por caminho.

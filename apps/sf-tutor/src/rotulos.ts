@@ -17,6 +17,15 @@ export const NOME_TIPO: Record<TipoNo | 'pagina', string> = {
   pagina: 'Mais itens',
 };
 
+/** Gênero gramatical do nome de cada tipo, para concordar adjetivos no que o leitor de tela anuncia. */
+const FEMININO = new Set<TipoNo | 'pagina'>(['nuvem', 'funcionalidade', 'estrutura_auxiliar', 'propriedade_xml']);
+
+/** Concorda um adjetivo no masculino singular com o nome do tipo ("Funcionalidade selecionada", "Tema selecionado"). */
+export function concordar(tipo: TipoNo | 'pagina', adjetivo: string): string {
+  if (tipo === 'pagina') return `${adjetivo}s`;
+  return FEMININO.has(tipo) ? adjetivo.replace(/o$/, 'a') : adjetivo;
+}
+
 export const ICONE_TIPO: Record<TipoNo | 'pagina', string> = {
   salesforce: 'SF', nuvem: '', classificacao: '', subclassificacao: '', funcionalidade: '',
   metadata_type: 'XML', estrutura_auxiliar: '{ }', propriedade_xml: 'p', objeto_api: 'API', objeto_api_juncao: 'JUN', campo_api: 'c', pagina: '+',

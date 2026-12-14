@@ -5,7 +5,7 @@ import type { IndiceBusca } from '../model/busca';
 import { filtrosAtivos, type Filtros } from '../model/filtros';
 import type { Cores } from '../cores';
 import { ESTADO, LIGACAO, NOME_TIPO, NOME_TIPO_LEGENDA, ICONE_TIPO } from '../rotulos';
-import { h, limpar } from './dom';
+import { anunciar, h, limpar } from './dom';
 
 // ------------------------------------------------------------------ Método
 
@@ -133,13 +133,27 @@ export function ligarBusca(input: HTMLInputElement, lista: HTMLElement, ctx: Ctx
   let ativo = -1;
   let itens: HTMLElement[] = [];
   let timerBlur: ReturnType<typeof setTimeout> | undefined;
+  let timerAnuncio: ReturnType<typeof setTimeout> | undefined;
+  let ultimoAnuncio = '';
+  // Anuncia a contagem só depois de uma pausa na digitação, para o leitor não repetir a cada letra.
+  const anunciarContagem = (total: number) => {
+    clearTimeout(timerAnuncio);
+    timerAnuncio = setTimeout(() => {
+      const msg = total === 0 ? 'Nenhum resultado.' : total === 1 ? '1 resultado. Use as setas para percorrer.' : `${total} resultados. Use as setas para percorrer.`;
+      const chave = `${input.value.trim()}|${total}`;
+      if (chave === ultimoAnuncio) return; // mesmo termo e mesma contagem (ex.: voltar ao campo): não repete
+      ultimoAnuncio = chave;
+      anunciar(msg);
+    }, 600);
+  };
   const fechar = () => { lista.hidden = true; input.setAttribute('aria-expanded', 'false'); ativo = -1; input.removeAttribute('aria-activedescendant'); };
   const render = () => {
     clearTimeout(timerBlur); // um blur antigo não pode fechar a lista recém-aberta
     limpar(lista);
     const rs = ctx.indice.buscar(input.value);
     itens = [];
-    if (input.value.trim().length < 2) { fechar(); return; }
+    if (input.value.trim().length < 2) { clearTimeout(timerAnuncio); ultimoAnuncio = ''; fechar(); return; }
+    anunciarContagem(rs.length);
     if (!rs.length) {
       lista.append(h('li', { class: 'vazio', role: 'option', 'aria-disabled': 'true' }, 'Nada encontrado. Tente o nome técnico (ex.: ProfileId), a pasta do projeto (ex.: applications) ou um termo em português.'));
     }

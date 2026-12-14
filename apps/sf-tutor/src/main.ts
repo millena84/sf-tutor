@@ -14,7 +14,7 @@ import { abrirReporte } from './ui/reporte';
 import { iniciarTour, mostrarBoasVindas, tourVisto, type GanchosTour } from './ui/tour';
 import { anunciar, h, limpar } from './ui/dom';
 import { lerURL, montarURL, type EstadoURL } from './rotas';
-import { ICONE_TIPO, NOME_TIPO, RECORTE, rotuloEstado } from './rotulos';
+import { ICONE_TIPO, NOME_TIPO, RECORTE, concordar, rotuloEstado } from './rotulos';
 
 type Selecao = { tipo: 'no'; caminho: string[] } | { tipo: 'aresta'; a: ArestaClicada } | { tipo: 'rel'; relId: string } | null;
 
@@ -171,7 +171,7 @@ async function iniciar(): Promise<void> {
     if (focar && st.modo === 'mapa') mapa.focar(chaveDe(caminho));
     gravarURL(push);
     const n = ind.no(caminho[caminho.length - 1]);
-    if (n) anunciar(`${NOME_TIPO[n.tipo]} selecionado: ${n.rotulo}`);
+    if (n) anunciar(`${NOME_TIPO[n.tipo]} ${concordar(n.tipo, 'selecionado')}: ${n.rotulo}`);
   }
 
   function fecharTabela(): void {
@@ -342,12 +342,28 @@ async function iniciar(): Promise<void> {
   });
   barra.addEventListener('pointercancel', () => { arrasteY = null; });
 
+  /**
+   * Navegação disparada de dentro do painel (relação, caminho no topo, links da ficha): o painel é refeito e o botão
+   * clicado some, então o foco cairia no início da página. Se isso acontecer, o foco vai para o título novo do painel.
+   * Se a ação abriu uma janela (tabela) ou o foco já está em outro lugar, nada muda.
+   */
+  function focarTituloSePerdido(acao: () => void | Promise<void>): void {
+    const depois = () => {
+      const ativo = document.activeElement;
+      if (ativo && ativo !== document.body && ativo.isConnected) return;
+      document.getElementById('titulo-painel')?.focus();
+    };
+    const r = acao();
+    if (r instanceof Promise) void r.then(depois, depois);
+    else depois();
+  }
+
   const ctxPainel: CtxPainel = {
     ind, entidades, fontes: dados.fontes, manifesto: dados.manifesto, build: dados.build, cobertura: dados.cobertura,
     visao: () => st.visao,
     rotulo,
-    abrir: (id, contexto) => abrirId(id, contexto),
-    abrirCaminho: (c) => selecionarCaminho([...c]),
+    abrir: (id, contexto) => focarTituloSePerdido(() => abrirId(id, contexto)),
+    abrirCaminho: (c) => focarTituloSePerdido(() => selecionarCaminho([...c])),
     abrirTabela: (dono, foco) => { void abrirTabela(dono, foco); },
     alternar: (c) => alternar(c),
     expandido: (c) => exp().expandidos.has(chaveDe(c)),
@@ -359,7 +375,7 @@ async function iniciar(): Promise<void> {
     },
     link: (id, c) => montarURL({ visao: st.visao, modo: 'mapa', id, caminho: c ? [...c] : undefined, sintetico: url.sintetico }),
     abrirMetodo: () => abrirDialogo('metodo'),
-    abrirRelacao: (relId) => { st.sel = { tipo: 'rel', relId }; abrirPainel(); void renderizarRelacaoPorId(ctxPainel, painel, relId); gravarURL(true); },
+    abrirRelacao: (relId) => focarTituloSePerdido(async () => { st.sel = { tipo: 'rel', relId }; abrirPainel(); gravarURL(true); await renderizarRelacaoPorId(ctxPainel, painel, relId); }),
     motivoOculto: oculto,
     reportar: (id, c, item) => {
       const no = ind.no(id);

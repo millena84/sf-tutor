@@ -13,7 +13,7 @@ test('1. User: campos do objeto, sem XML inventado', async ({ page }) => {
   const rep = await secao(page, /Representações técnicas/);
   await expect(rep.getByRole('heading', { name: /Sem metadata type \(XML\)/ })).toBeVisible();
   await expect(rep.getByRole('heading', { name: 'Metadata types (XML)' })).toHaveCount(0);
-  await rep.getByRole('button', { name: 'User', exact: true }).click();
+  await rep.getByRole('button', { name: /^User(, |$)/ }).click();
   await expect(titulo(page)).toHaveText('User');
   expect(await selecao(page)).toMatch(/func:usuarios>obj:User$/);
   await expect(painel(page).locator('summary', { hasText: 'Arquivo no projeto Salesforce' })).toHaveCount(0);
@@ -50,7 +50,7 @@ test('2. PermissionSet: metadata type XML e objeto API são itens distintos', as
   const rep = await secao(page, /Representações técnicas/);
   await expect(rep.getByRole('heading', { name: 'Metadata types (XML)' })).toBeVisible();
   await expect(rep.getByRole('heading', { name: 'Objetos consultáveis via API' })).toBeVisible();
-  await rep.getByRole('button', { name: 'PermissionSet', exact: true }).first().click();
+  await rep.getByRole('button', { name: /^PermissionSet(, |$)/ }).first().click();
   expect(await selecao(page)).toMatch(/>mdt:PermissionSet$/);
   await expect(painel(page).locator('summary', { hasText: 'Arquivo no projeto Salesforce' })).toBeVisible();
   await expect(painel(page).locator('.bloco-tabela h3', { hasText: /^Propriedades XML \(\d+\)/ })).toBeVisible();
